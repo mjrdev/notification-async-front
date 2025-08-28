@@ -82,9 +82,7 @@ export class Notification implements OnInit {
 
       console.log(server, this.items());
 
-      // Atualizar status de itens existentes e adicionar novos itens do servidor
       this.items.update(list => {
-        // Primeiro atualiza os itens existentes
         const updatedItems = list.map(item => {
           const found = server.find(i => i.messageId === item.messageId);
           if (found) {
@@ -93,7 +91,6 @@ export class Notification implements OnInit {
           return item;
         });
         
-        // Adiciona novos itens do servidor que não existem localmente
         const existingIds = updatedItems.map(item => item.messageId);
         const newItems = server.filter(item => !existingIds.includes(item.messageId));
         
