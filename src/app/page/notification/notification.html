@@ -1,0 +1,71 @@
+<section class="card wrap">
+  <form (ngSubmit)="send()" class="form">
+    <label for="msg" class="label">Mensagem</label>
+
+    <textarea
+        id="msg"
+        name="msg"
+        [value]="message()"
+        (input)="message.set($any($event.target).value)"
+        required
+        [maxLength]="maxLen"
+        class="textarea"
+        placeholder="Escreva sua mensagem..."
+        rows="4"
+    ></textarea>
+
+    @if (error !== null) {
+        <div class="error">
+        {{ error() }}
+        </div>
+    }
+
+    <div class="form-footer">
+      <span class="counter" [class.warn]="remaining() < 20">
+        {{ remaining() }} restantes
+      </span>
+
+      <button
+        class="btn"
+        type="button"
+        [disabled]="message().trim().length === 0 || isSending()"
+        aria-disabled="{{ message().trim().length === 0 || isSending() }}"
+        (click)="send()"
+      >
+        <ng-container *ngIf="!isSending(); else sendingTpl">Enviar</ng-container>
+        <ng-template #sendingTpl>
+          <span class="spinner"></span>
+          <span> Enviando…</span>
+        </ng-template>
+      </button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <div class="empty">Erro: {{ error() }}</div>
+  } @else if (items().length === 0) {
+    <div class="empty">Nenhuma mensagem enviada ainda.</div>
+  } @else {
+    <div class="items">
+        <ul class="list">
+        @for (it of items(); track it.messageId) {
+            <li class="item">
+            <div class="item-main">
+                <p class="msg">{{ it.status.body }}</p>
+                <div class="meta">
+                <span
+                    class="status"
+                    [class.pending]="it.status.status === 'pending'"
+                    [class.sent]="it.status.status === 'PROCESSADO_SUCESSO'"
+                    [class.error]="it.status.status === 'FALHA_PROCESSAMENTO'"
+                >
+                    {{ it.status.status === 'PROCESSADO_SUCESSO' ? 'Sucesso' : it.status.status === 'FALHA_PROCESSAMENTO' ? 'Erro' : 'Processando' }}
+                </span>
+                </div>
+            </div>
+            </li>
+        }
+        </ul>
+    </div>
+  }
+</section>
